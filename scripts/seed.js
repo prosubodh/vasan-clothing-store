@@ -131,7 +131,6 @@ async function main() {
         description TEXT NOT NULL,
         bg_color TEXT NOT NULL,
         image_url TEXT,
-        svg_markup TEXT NOT NULL DEFAULT '',
         swatches JSONB NOT NULL DEFAULT '[]'::jsonb,
         sort_order INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -139,14 +138,15 @@ async function main() {
     `);
 
     await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;`);
+    await client.query(`ALTER TABLE products DROP COLUMN IF EXISTS svg_markup;`);
 
     for (const item of PRODUCTS) {
       await client.query(
         `
         INSERT INTO products (
-          slug, name, category, badge, price_npr, description, bg_color, image_url, svg_markup, swatches, sort_order
+          slug, name, category, badge, price_npr, description, bg_color, image_url, swatches, sort_order
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', $9::jsonb, $10)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10)
         ON CONFLICT (slug) DO UPDATE SET
           name = EXCLUDED.name,
           category = EXCLUDED.category,

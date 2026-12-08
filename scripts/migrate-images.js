@@ -61,14 +61,15 @@ async function main() {
       const res = await client.query(
         `
         UPDATE products
-        SET image_url = $1,
-            svg_markup = ''
+        SET image_url = $1
         WHERE slug = $2;
         `,
         [item.image_url, item.slug]
       );
       updatedCount += res.rowCount;
     }
+
+    await client.query(`ALTER TABLE products DROP COLUMN IF EXISTS svg_markup;`);
 
     console.log(`One-time image migration complete. Updated ${updatedCount} product rows.`);
   } finally {
