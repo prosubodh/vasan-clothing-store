@@ -1,0 +1,12 @@
+{
+  "name": "vasan-clothing-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VASAN static clothing store lookbook with Vercel Postgres/Supabase catalog",
+  "scripts": {
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

@@ -26,11 +26,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Collection category filter
   const filterButtons = document.querySelectorAll('.filter-btn');
-  const productCards = document.querySelectorAll('.product-card');
+  const productGrid = document.getElementById('productGrid');
+  let activeFilter = 'all';
+
+  function applyFilter() {
+    if (!productGrid) return;
+    const cards = productGrid.querySelectorAll('.product-card');
+    cards.forEach((card) => {
+      const matches = activeFilter === 'all' || card.dataset.category === activeFilter;
+      card.hidden = !matches;
+    });
+  }
 
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
+      activeFilter = btn.dataset.filter || 'all';
 
       filterButtons.forEach((b) => {
         b.classList.remove('active');
@@ -39,13 +49,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
       btn.classList.add('active');
       btn.setAttribute('aria-selected', 'true');
-
-      productCards.forEach((card) => {
-        const matches = filter === 'all' || card.dataset.category === filter;
-        card.hidden = !matches;
-      });
+      applyFilter();
     });
   });
+
+  // Render products fetched from Vercel Postgres/Supabase database
+  function renderProducts(products) {
+    if (!productGrid || !Array.isArray(products) || products.length === 0) return;
+
+    productGrid.innerHTML = products
+      .map((item) => {
+        const formattedPrice = `NPR ${Number(item.price_npr).toLocaleString('en-US')}`;
+        const swatchesHtml = (item.swatches || [])
+          .map(
+            (s) =>
+              `<span class="swatch" style="background:${s.color};" title="${s.label}"></span>`
+          )
+          .join('');
+
+        return `
+          <article class="product-card" data-category="${item.category}">
+            <div class="product-art" style="background-color: ${item.bg_color};">
+              ${item.svg_markup}
+              <span class="badge">${item.badge}</span>
+            </div>
+            <div class="product-info">
+              <div class="product-meta">
+                <h3>${item.name}</h3>
+                <span class="price-tag">${formattedPrice}</span>
+              </div>
+              <p class="product-desc">${item.description}</p>
+              <div class="swatches" aria-label="Available colors">
+                ${swatchesHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    applyFilter();
+  }
+
+  async function loadProductsFromDatabase() {
+    try {
+      const response = await fetch('/api/products');
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data && Array.isArray(data.products)) {
+        renderProducts(data.products);
+      }
+    } catch (err) {
+      // Keep initial static fallback cards if offline or local file preview
+      console.warn('Using static fallback catalog:', err);
+    }
+  }
+
+  loadProductsFromDatabase();
 
   // Static lookbook notification preview (no backend / no transactions)
   const notifyForm = document.getElementById('notifyForm');
