@@ -1,4 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Smooth scroll to top for logo and back-to-top links
+  document.querySelectorAll('a[href="#top"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  });
+
   // Set current year in footer
   const yearEl = document.getElementById('year');
   if (yearEl) {
