@@ -67,10 +67,14 @@ document.addEventListener('DOMContentLoaded', () => {
           )
           .join('');
 
+        const imageUrl =
+          item.image_url ||
+          `https://placehold.co/600x750/ebe6de/24211e.png?text=${encodeURIComponent(item.name)}`;
+
         return `
           <article class="product-card" data-category="${item.category}">
             <div class="product-art" style="background-color: ${item.bg_color};">
-              ${item.svg_markup}
+              <img src="${imageUrl}" alt="${item.name}" loading="lazy" />
               <span class="badge">${item.badge}</span>
             </div>
             <div class="product-info">

@@ -345,16 +345,18 @@ h1, h2, h3 {
 
 .product-art {
   position: relative;
-  padding: 1.25rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.product-art svg {
+.product-art img {
   width: 100%;
-  max-width: 200px;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .badge {

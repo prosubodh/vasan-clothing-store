@@ -4,7 +4,8 @@
   "private": true,
   "description": "VASAN static clothing store lookbook with Vercel Postgres/Supabase catalog",
   "scripts": {
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "migrate:images": "node scripts/migrate-images.js"
   },
   "dependencies": {
     "pg": "^8.13.1"
