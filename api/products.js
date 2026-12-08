@@ -106,13 +106,15 @@ let initPromise = null;
 
 function getPool() {
   if (!pool) {
-    const connectionString =
+    const rawUrl =
       process.env.POSTGRES_URL || process.env.POSTGRES_URL_NON_POOLING;
-    if (!connectionString) {
+    if (!rawUrl) {
       throw new Error('Database connection string is not configured.');
     }
+    const parsed = new URL(rawUrl);
+    parsed.searchParams.delete('sslmode');
     pool = new Pool({
-      connectionString,
+      connectionString: parsed.toString(),
       ssl: { rejectUnauthorized: false },
       max: 5,
     });

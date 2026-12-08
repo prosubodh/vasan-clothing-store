@@ -102,15 +102,18 @@ const PRODUCTS = [
 ];
 
 async function main() {
-  const connectionString =
+  const rawUrl =
     process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL;
 
-  if (!connectionString) {
+  if (!rawUrl) {
     throw new Error('Missing POSTGRES_URL_NON_POOLING or POSTGRES_URL environment variable.');
   }
 
+  const parsed = new URL(rawUrl);
+  parsed.searchParams.delete('sslmode');
+
   const client = new Client({
-    connectionString,
+    connectionString: parsed.toString(),
     ssl: { rejectUnauthorized: false },
   });
 
